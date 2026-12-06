@@ -1,0 +1,25 @@
+:root {
+  color: #1d1d1b;
+  background: #fff;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 0;
+  min-height: 100vh;
+  margin: 0;
+  background: #fff;
+}
+
+#app { min-height: 100vh; background: #fff; }
+
+button,
+input {
+  font: inherit;
+}
