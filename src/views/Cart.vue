@@ -27,7 +27,7 @@ async function clearCart() {
         <button class="remove-button" :aria-label="`移除${item.name}`" @click="cart.remove(item.id)">移除</button>
       </li>
     </ul>
-    <footer v-if="items.length" class="cart-total">合计 <strong>¥ {{ total }}</strong><el-button @click="clearCart">清空购物车</el-button><RouterLink to="/products">继续选购</RouterLink></footer>
+    <footer v-if="items.length" class="cart-total">合计 <strong>¥ {{ total }}</strong><el-button @click="clearCart">清空购物车</el-button><RouterLink to="/products">继续选购</RouterLink><RouterLink :to="{ name: 'checkout' }">去结算</RouterLink></footer>
   </section>
 </template>
 <style scoped>

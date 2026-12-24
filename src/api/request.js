@@ -19,7 +19,11 @@ request.interceptors.response.use((response) => {
     setSession('')
     if (typeof location !== 'undefined') {
       const from = location.hash.slice(1) || '/products'
-      if (!from.startsWith('/login')) location.hash = '/login?from=' + encodeURIComponent(from)
+      const path = from.split(/[?#]/)[0]
+      if (path !== '/login' && path !== '/customer-login') {
+        const login = path === '/checkout' ? '/customer-login' : '/login'
+        location.hash = login + '?from=' + encodeURIComponent(from)
+      }
     }
   }
   return Promise.reject(error)

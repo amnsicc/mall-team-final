@@ -1,10 +1,14 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { matchesLoginRole } from '@/data/loginRoles.js'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 const userStore = useUserStore()
 const route = useRoute()
 const router = useRouter()
+const audience = computed(() => route.name === 'customer-login' ? 'customer' : 'admin')
+const customer = computed(() => audience.value === 'customer')
+const switching = computed(() => userStore.isLogin && !matchesLoginRole(userStore.profile?.role, audience.value))
 const form = reactive({ username: '', password: '' })
 const formRef = ref()
 const busy = ref(false)
@@ -13,15 +17,24 @@ const rules = {
   username: [{ required: true, whitespace: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
 }
+watch(audience, () => {
+  form.password = ''
+  error.value = ''
+})
 async function login() {
+  if (busy.value) return
   try { await formRef.value.validate() } catch { return }
   busy.value = true
   error.value = ''
   try {
-    const user = await userStore.login(form)
+    const loginAudience = audience.value
+    const requested = route.query.from
+    const user = await userStore.login(form, loginAudience)
     ElMessage.success(`欢迎，${user.nickname}`)
-    const target = route.query.from
-    const destination = typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') && !target.startsWith('/login') ? target : '/admin/products'
+    const destination = typeof requested === 'string' && requested.startsWith('/') && !requested.startsWith('//')
+      && router.resolve(requested).meta.loginAudience === loginAudience
+      ? requested
+      : loginAudience === 'customer' ? '/products' : '/admin/products'
     await router.replace(destination)
   } catch (reason) { error.value = reason.response ? '登录服务暂不可用，请重试' : reason.message }
   finally { busy.value = false }
@@ -29,7 +42,10 @@ async function login() {
 </script>
 <template>
   <section class="login-page">
-    <p>微商城 · 后台</p><h1>登录</h1>
+    <p>{{ customer ? '微商城 · 顾客' : '微商城 · 后台' }}</p>
+    <h1>{{ customer ? '顾客登录' : '登录' }}</h1>
+    <p v-if="switching">{{ customer ? '请切换为顾客账号后继续。' : '请切换为后台账号后继续。' }}</p>
+    <p v-else-if="customer && route.query.from">登录后继续结算，购物车已保留。</p>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="login">
       <el-form-item label="用户名" prop="username"><el-input v-model.trim="form.username" autocomplete="username" /></el-form-item>

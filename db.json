@@ -135,6 +135,13 @@
       "password": "123456",
       "nickname": "学生",
       "role": "editor"
+    },
+    {
+      "id": 3,
+      "username": "customer",
+      "password": "123456",
+      "nickname": "顾客",
+      "role": "customer"
     }
   ],
   "orders": [],

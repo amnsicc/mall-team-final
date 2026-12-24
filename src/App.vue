@@ -1,10 +1,15 @@
 <script setup>
 import { useCart } from '@/composables/useCart'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 const { cartCount } = useCart()
-const { token } = useAuth()
+const { token, profile, setSession } = useAuth()
 const route = useRoute()
+const router = useRouter()
+async function logoutCustomer() {
+  setSession('')
+  await router.replace('/products')
+}
 </script>
 <template>
   <header class="site-header">
@@ -14,6 +19,10 @@ const route = useRoute()
       <RouterLink to="/cart">购物车 <el-badge :value="cartCount" :max="99" :hidden="cartCount === 0" /></RouterLink>
     </nav>
     <span v-if="route.path.startsWith('/admin') || route.path === '/login'" class="session-status">{{ token ? '已登录' : '未登录' }}</span>
+    <template v-else-if="route.name !== 'customer-login'">
+      <el-button v-if="token && profile?.role === 'customer'" text @click="logoutCustomer">退出登录</el-button>
+      <RouterLink v-else class="session-status" :to="{ name: 'customer-login' }">顾客登录</RouterLink>
+    </template>
   </header>
 
   <main>
