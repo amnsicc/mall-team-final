@@ -15,10 +15,10 @@ export const useUserStore = defineStore('user', () => {
     else localStorage.removeItem('token')
   }
 
-  async function login(credentials) {
+  async function login(credentials, audience) {
     // Lazy import keeps the API → compatibility adapter → store dependency acyclic at startup.
     const auth = await import('../api/auth.js')
-    const user = await auth.login(credentials)
+    const user = await auth.login(credentials, audience)
     profile.value = { id: user.id, nickname: user.nickname, role: user.role }
     setSession(user.token)
     return user
