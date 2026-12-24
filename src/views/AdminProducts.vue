@@ -1,4 +1,5 @@
 <script setup>
+import { categoryLabel } from '@/data/categoryLabels'
 import { computed, nextTick, onMounted, onScopeDispose, reactive, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { Plus, Refresh } from '@element-plus/icons-vue'
@@ -92,14 +93,16 @@ onBeforeRouteLeave(async () => {
     <header class="admin-heading"><h2>商品管理</h2><el-button type="primary" :icon="Plus" @click="openForm()">新增商品</el-button></header>
     <div class="admin-toolbar">
       <el-input v-model="keyword" clearable placeholder="搜索商品名称" aria-label="搜索商品名称" />
-      <el-select v-model="category" aria-label="商品分类"><el-option label="全部分类" value="all" /><el-option v-for="c in categories" :key="c" :label="c" :value="c" /></el-select>
+      <el-select v-model="category" aria-label="商品分类"><el-option label="全部分类" value="all" /><el-option v-for="c in categories" :key="c" :label="categoryLabel(c)" :value="c" /></el-select>
       <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
     </div>
     <el-alert v-if="error" class="admin-error" :title="error" type="error" :closable="false"><el-button @click="load">重试</el-button></el-alert>
     <el-table v-loading="loading" :data="paged" border stripe>
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column prop="name" label="商品名称" min-width="160" />
-      <el-table-column prop="category" label="分类" width="110" />
+      <el-table-column label="分类" width="110">
+        <template #default="{ row }">{{ categoryLabel(row.category) }}</template>
+      </el-table-column>
       <el-table-column label="价格" width="100"><template #default="{ row }">¥ {{ row.price }}</template></el-table-column>
       <el-table-column prop="stock" label="库存" width="80" />
       <el-table-column label="操作" width="170"><template #default="{ row }">
@@ -114,7 +117,7 @@ onBeforeRouteLeave(async () => {
     <el-dialog v-model="dialog" :title="title" width="min(520px, calc(100% - 32px))" :close-on-click-modal="false" :close-on-press-escape="!saving" :show-close="!saving" destroy-on-close>
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="submit">
         <el-form-item label="商品名称" prop="name"><el-input v-model="form.name" /></el-form-item>
-        <el-form-item label="分类" prop="category"><el-select v-model="form.category" filterable allow-create default-first-option><el-option v-for="c in categories" :key="c" :label="c" :value="c" /></el-select></el-form-item>
+        <el-form-item label="分类" prop="category"><el-select v-model="form.category" filterable allow-create default-first-option><el-option v-for="c in categories" :key="c" :label="categoryLabel(c)" :value="c" /></el-select></el-form-item>
         <el-form-item label="价格" prop="price"><el-input-number v-model="form.price" :min="0" :precision="2" /></el-form-item>
         <el-form-item label="库存" prop="stock"><el-input-number v-model="form.stock" :min="0" :precision="0" /></el-form-item>
         <el-form-item label="图片路径" prop="img"><el-input v-model="form.img" /></el-form-item>

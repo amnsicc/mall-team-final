@@ -1,4 +1,5 @@
 <script setup>
+import { categoryLabel } from '@/data/categoryLabels'
 import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api'
 import { useCart } from '@/composables/useCart'
@@ -23,7 +24,7 @@ const next = computed(() => position.value >= 0 ? catalog.value[position.value +
     <div v-else-if="detail" class="detail-content">
       <img class="detail-image" :src="detail.img" :alt="detail.name" />
       <div class="detail-info">
-        <p class="detail-category">{{ detail.category }}</p><h1>{{ detail.name }}</h1>
+        <p class="detail-category">{{ categoryLabel(detail.category) }}</p><h1>{{ detail.name }}</h1>
         <p class="detail-price">¥ {{ detail.price }}</p>
         <p>{{ detail.stock ? `现货 ${detail.stock} 件` : '暂时缺货' }}</p>
         <button class="primary-button" :disabled="!detail.stock" @click="addToCart(detail)">
@@ -33,9 +34,6 @@ const next = computed(() => position.value >= 0 ? catalog.value[position.value +
         <nav class="detail-nav" aria-label="商品切换">
           <RouterLink v-if="previous" :to="{ name: $route.name, params: { id: previous.id } }">上一件</RouterLink>
           <RouterLink v-if="next" :to="{ name: $route.name, params: { id: next.id } }">下一件</RouterLink>
-          <RouterLink :to="{ name: $route.name === 'detail-props' ? 'detail' : 'detail-props', params: { id: detail.id } }">
-            {{ $route.name === 'detail-props' ? '普通详情' : 'Props 详情' }}
-          </RouterLink>
         </nav>
       </div>
     </div>

@@ -1,8 +1,10 @@
 import { computed, ref } from 'vue'
+import { categoryLabel } from '../data/categoryLabels.js'
 
 export function useProductFilter(products) {
   const keyword = ref('')
   const category = ref('all')
+  const priceMin = ref(null)
   const priceMax = ref(Infinity)
   const desc = ref(false)
   const query = ref('')
@@ -15,6 +17,7 @@ export function useProductFilter(products) {
     keyword.value = ''
     query.value = ''
     category.value = 'all'
+    priceMin.value = null
     priceMax.value = Infinity
     desc.value = false
   }
@@ -23,12 +26,12 @@ export function useProductFilter(products) {
     return products.value.filter(
       (product) =>
         product.name.toLowerCase().includes(query.value) &&
-        (category.value === 'all' || product.category === category.value),
+        (category.value === 'all' || product.category === category.value || categoryLabel(product.category) === category.value),
     )
   })
 
   const priced = computed(() =>
-    filtered.value.filter((product) => product.price <= priceMax.value),
+    filtered.value.filter((product) => product.price >= (priceMin.value ?? 0) && product.price <= priceMax.value),
   )
 
   const sorted = computed(() =>
@@ -39,7 +42,7 @@ export function useProductFilter(products) {
 
   const categories = computed(() => [
     'all',
-    ...new Set(products.value.map((product) => product.category)),
+    ...new Set(products.value.map((product) => categoryLabel(product.category))),
   ])
 
   return {
@@ -48,6 +51,7 @@ export function useProductFilter(products) {
     search,
     resetFilters,
     category,
+    priceMin,
     priceMax,
     desc,
     categories,
