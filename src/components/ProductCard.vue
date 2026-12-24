@@ -1,4 +1,5 @@
 <script setup>
+import { categoryLabel } from '@/data/categoryLabels'
 import { ref } from 'vue'
 
 const props = defineProps({
@@ -27,7 +28,7 @@ function addToCart() {
       </span>
     </div>
     <div class="product-info">
-      <p class="category">{{ goods.category ?? '数码配件' }}</p>
+      <p class="category">{{ categoryLabel(goods.category) }}</p>
       <slot name="title" :goods="goods"><h2>{{ goods.name }}</h2></slot>
       <div class="product-bottom">
         <p class="price">¥ {{ goods.price }}</p>

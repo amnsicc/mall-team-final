@@ -1,7 +1,10 @@
 <script setup>
+import { computed } from 'vue'
+import { categoryLabel } from '@/data/categoryLabels'
 defineProps({ categories: { type: Array, required: true } })
 const keyword = defineModel('keyword', { type: String, default: '' })
 const category = defineModel('category', { type: String, default: 'all' })
+const priceMin = defineModel('priceMin', { type: Number, default: null })
 const priceMax = defineModel('priceMax', { type: Number, default: Infinity })
 const desc = defineModel('desc', { type: Boolean, default: false })
 const emit = defineEmits({
@@ -9,9 +12,19 @@ const emit = defineEmits({
   'do-reset': () => true,
 })
 
+const invalidRange = computed(() => (priceMin.value ?? 0) > priceMax.value)
+
+function readPrice(event, fallback) {
+  const input = event.target
+  if (!Number.isFinite(input.valueAsNumber)) return fallback
+  if (input.valueAsNumber < 0) input.value = '0'
+  return input.valueAsNumber
+}
+
 function doReset() {
   keyword.value = ''
   category.value = 'all'
+  priceMin.value = null
   priceMax.value = Infinity
   desc.value = false
   emit('do-reset')
@@ -24,14 +37,20 @@ function doReset() {
     <button class="search-button" type="submit" :disabled="!keyword">搜索</button>
     <button type="button" @click="doReset">重置筛选</button>
     <select v-model="category" aria-label="商品分类">
-      <option v-for="item in categories" :key="item" :value="item">{{ item === 'all' ? '全部分类' : item }}</option>
+      <option v-for="item in categories" :key="item" :value="item">{{ item === 'all' ? '全部分类' : categoryLabel(item) }}</option>
     </select>
-    <label class="filter-field">价格上限
-      <input :value="Number.isFinite(priceMax) ? priceMax : 300" type="range" min="0" max="300" step="10"
-        @input="priceMax = Number($event.target.value) >= 300 ? Infinity : Number($event.target.value)" />
-      <span>{{ priceMax === Infinity ? '不限' : `¥${priceMax}` }}</span>
-    </label>
+    <div class="filter-field" role="group" aria-label="价格范围">
+      <span>价格</span>
+      <input :value="priceMin ?? ''" type="number" min="0" step="0.01" inputmode="decimal"
+        aria-label="最低价格" placeholder="最低价" :aria-invalid="invalidRange || undefined"
+        @input="priceMin = readPrice($event, null)" />
+      <span>至</span>
+      <input :value="Number.isFinite(priceMax) ? priceMax : ''" type="number" min="0" step="0.01"
+        inputmode="decimal" aria-label="最高价格" placeholder="最高价" :aria-invalid="invalidRange || undefined"
+        @input="priceMax = readPrice($event, Infinity)" />
+    </div>
     <label class="filter-field"><input v-model="desc" type="checkbox" />价格降序</label>
+    <p v-if="invalidRange" class="price-error" role="status">最高价不能低于最低价</p>
   </form>
 </template>
 
@@ -46,7 +65,17 @@ button:hover { border-color: #c43d2f; }
 input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #c43d2f; outline-offset: 2px; }
 .filter-field { display: inline-flex; align-items: center; gap: 8px; color: #666; font-size: 13px; }
 .filter-field input { accent-color: #c43d2f; }
-.filter-field input[type='range'] { width: 120px; }
-.filter-field span { min-width: 42px; }
+.price-error { flex-basis: 100%; margin: 0; color: #a63225; font-size: 13px; }
+input[type='number'] {
+  box-sizing: border-box;
+  width: 88px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid #c6c1b8;
+  border-radius: 6px;
+  background: #fff;
+  color: #252525;
+  font: inherit;
+}
 @media (max-width: 560px) { input[type='search'] { flex-basis: 100%; } }
 </style>
